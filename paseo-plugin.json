@@ -1,0 +1,9 @@
+{
+  "id": "session-tokens",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.18.1"
+  },
+  "name": "Session Tokens",
+  "description": "Shows the current session cache hit rate and token usage, subagents included, in the workspace header"
+}
