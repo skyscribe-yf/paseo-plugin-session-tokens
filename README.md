@@ -1,10 +1,11 @@
 # Session Tokens
 
 Puts the current session's token usage in the composer: a circle in the prompt
-input's control row shows the session's cumulative cache hit rate — ring and
-number share a colour banded by health, green at 90%+ down to red under 50% — and
-tapping it opens the token breakdown — input, cached and output tokens, cost,
-turn count, and every subagent's usage.
+input's control row shows the session's cumulative cache hit rate — a solid arc
+sweeping clockwise from 12 o'clock for the hit rate over a dashed remainder,
+coloured green at 90%+ down to red under 50% — and tapping it opens the token
+breakdown — input, cached and output tokens, cost, turn count, and every
+subagent's usage.
 
 ## How it works
 

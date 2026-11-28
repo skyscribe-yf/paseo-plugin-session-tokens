@@ -78,6 +78,99 @@ function useComposerAgentId(): string | null {
   return agentId;
 }
 
+/**
+ * Circular progress without SVG: a dashed track plus two half rings. Each half
+ * ring is a full ring clipped to one half plane, rotating inside the opposite
+ * half plane's clip — the first sweeps 12 o'clock to 6 o'clock over 0–50%, the
+ * second continues to 12 o'clock over 50–100%.
+ */
+function ProgressRing({
+  size,
+  ringWidth,
+  color,
+  trackColor,
+  progress,
+}: {
+  size: number;
+  ringWidth: number;
+  color: string;
+  trackColor: string;
+  progress: number;
+}) {
+  const first = Math.min(Math.max(progress, 0), 0.5) * 360;
+  const second = Math.max(Math.min(progress, 1) - 0.5, 0) * 360;
+  const halfRing = (rotation: number, firstHalf: boolean) => (
+    <View
+      style={{
+        position: "absolute",
+        left: firstHalf ? size / 2 : 0,
+        top: 0,
+        width: size / 2,
+        height: size,
+        overflow: "hidden",
+      }}
+    >
+      <View
+        style={{
+          position: "absolute",
+          left: firstHalf ? -size / 2 : 0,
+          top: 0,
+          width: size,
+          height: size,
+          transform: [{ rotate: `${rotation}deg` }],
+        }}
+      >
+        <View
+          style={{
+            position: "absolute",
+            left: firstHalf ? 0 : size / 2,
+            top: 0,
+            width: size / 2,
+            height: size,
+            overflow: "hidden",
+          }}
+        >
+          <View
+            style={{
+              position: "absolute",
+              // Keep the ring concentric with the rotating frame: the inner
+              // clip sits on the frame's left half for the first arc and on
+              // its right half for the second.
+              left: firstHalf ? 0 : -size / 2,
+              top: 0,
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              borderWidth: ringWidth,
+              borderColor: color,
+            }}
+          />
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <>
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: ringWidth,
+          borderStyle: "dashed",
+          borderColor: trackColor,
+        }}
+      />
+      {first > 0 ? halfRing(first, true) : null}
+      {second > 0 ? halfRing(second, false) : null}
+    </>
+  );
+}
+
 interface BadgeBodyProps extends PluginComposerItemProps {
   agentId: string;
   open: boolean;
@@ -122,10 +215,6 @@ function BadgeBody({ agentId, open, onOpenChange, theme, layout }: BadgeBodyProp
             width: size,
             height: size,
             borderRadius: size / 2,
-            // The ring carries the same colour as the number, so the band reads
-            // at a glance without relying on colour alone.
-            borderWidth: 2,
-            borderColor: color,
             backgroundColor: theme.colors.surface2,
             alignItems: "center",
             justifyContent: "center",
@@ -133,6 +222,13 @@ function BadgeBody({ agentId, open, onOpenChange, theme, layout }: BadgeBodyProp
           },
         ]}
       >
+        <ProgressRing
+          size={size}
+          ringWidth={2}
+          color={color}
+          trackColor={theme.colors.foregroundMuted}
+          progress={ratio ?? 0}
+        />
         <Text style={{ color, fontSize: size <= 26 ? 9 : 10, fontWeight: "700" }}>{badgeLabel(ratio)}</Text>
       </Pressable>
       <Modal title="Session tokens" open={open} onOpenChange={onOpenChange}>
